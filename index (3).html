@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Age Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f0e8;
+      --surface: #fffdf8;
+      --ink: #1a1714;
+      --ink-soft: #6b6560;
+      --ink-faint: #b5b0aa;
+      --accent: #c94a2a;
+      --accent-light: #f5ebe7;
+      --border: #e0d9d0;
+      --success-bg: #eaf5ee;
+      --success: #2d7a4f;
+      --card-shadow: 0 2px 16px rgba(26,23,20,0.08);
+    }
+
+    body {
+      font-family: 'DM Mono', monospace;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header .eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.4rem, 7vw, 3.2rem);
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    header h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: var(--card-shadow);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 0.5rem;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="date"]:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      margin-top: 1.25rem;
+      width: 100%;
+      padding: 0.85rem 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--surface);
+      background: var(--ink);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.1s;
+    }
+
+    button:hover { background: var(--accent); }
+    button:active { transform: scale(0.98); }
+
+    .error {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: #fdecea;
+      color: #a32d2d;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .results { display: none; margin-top: 2rem; }
+
+    .big-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .big-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 0.75rem;
+      text-align: center;
+    }
+
+    .big-cell .num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.4rem;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .big-cell .unit {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin-top: 4px;
+    }
+
+    .accent-bar {
+      height: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+      width: 40px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .detail-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+
+    .detail-cell .d-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin-bottom: 4px;
+    }
+
+    .detail-cell .d-val {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .bday-msg {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.85rem 1.1rem;
+      background: var(--success-bg);
+      color: var(--success);
+      border-radius: 8px;
+      font-size: 13px;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 11px;
+      color: var(--ink-faint);
+      letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 400px) {
+      .big-cell .num { font-size: 1.8rem; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <p class="eyebrow">How old are you?</p>
+      <h1>Age <em>Calculator</em></h1>
+    </header>
+
+    <div class="card">
+      <label class="field-label" for="dob">Date of birth</label>
+      <input type="date" id="dob" />
+      <button onclick="calculate()">Calculate my age</button>
+      <div class="error" id="error"></div>
+
+      <div class="results" id="results">
+        <div class="big-trio" style="margin-top:1.5rem;">
+          <div class="big-cell">
+            <div class="num" id="r-years">0</div>
+            <div class="unit">Years</div>
+          </div>
+          <div class="big-cell">
+            <div class="num" id="r-months">0</div>
+            <div class="unit">Months</div>
+          </div>
+          <div class="big-cell">
+            <div class="num" id="r-days">0</div>
+            <div class="unit">Days</div>
+          </div>
+        </div>
+
+        <div class="accent-bar"></div>
+
+        <div class="detail-grid">
+          <div class="detail-cell">
+            <div class="d-label">Total days lived</div>
+            <div class="d-val" id="r-total-days">—</div>
+          </div>
+          <div class="detail-cell">
+            <div class="d-label">Total hours lived</div>
+            <div class="d-val" id="r-total-hours">—</div>
+          </div>
+          <div class="detail-cell">
+            <div class="d-label">Born on</div>
+            <div class="d-val" id="r-born-day">—</div>
+          </div>
+          <div class="detail-cell">
+            <div class="d-label">Next birthday</div>
+            <div class="d-val" id="r-next-bday">—</div>
+          </div>
+        </div>
+
+        <div class="bday-msg" id="bday-msg"></div>
+      </div>
+    </div>
+
+    <footer>built with HTML · CSS · JS &nbsp;—&nbsp; deploy anywhere</footer>
+  </div>
+
+  <script>
+    const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+    function calculate() {
+      const input = document.getElementById('dob').value;
+      const errEl = document.getElementById('error');
+      const resEl = document.getElementById('results');
+      const msgEl = document.getElementById('bday-msg');
+
+      errEl.style.display = 'none';
+      msgEl.style.display = 'none';
+
+      if (!input) {
+        errEl.textContent = 'Please select a date of birth.';
+        errEl.style.display = 'block';
+        resEl.style.display = 'none';
+        return;
+      }
+
+      const dob = new Date(input);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (dob > today) {
+        errEl.textContent = 'Date of birth cannot be in the future.';
+        errEl.style.display = 'block';
+        resEl.style.display = 'none';
+        return;
+      }
+
+      let y = today.getFullYear() - dob.getFullYear();
+      let m = today.getMonth() - dob.getMonth();
+      let d = today.getDate() - dob.getDate();
+
+      if (d < 0) {
+        m--;
+        d += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+      }
+      if (m < 0) { y--; m += 12; }
+
+      const totalDays = Math.floor((today - dob) / 86400000);
+      const totalHours = totalDays * 24;
+      const bornDay = DAYS[dob.getDay()];
+
+      let nextBday = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+      if (nextBday <= today) nextBday.setFullYear(today.getFullYear() + 1);
+      const daysToNext = Math.round((nextBday - today) / 86400000);
+
+      document.getElementById('r-years').textContent = y;
+      document.getElementById('r-months').textContent = m;
+      document.getElementById('r-days').textContent = d;
+      document.getElementById('r-total-days').textContent = totalDays.toLocaleString();
+      document.getElementById('r-total-hours').textContent = totalHours.toLocaleString();
+      document.getElementById('r-born-day').textContent = bornDay;
+
+      if (daysToNext === 0) {
+        document.getElementById('r-next-bday').textContent = 'Today!';
+        msgEl.textContent = '🎂 Happy Birthday! Have a wonderful day!';
+        msgEl.style.display = 'block';
+      } else {
+        document.getElementById('r-next-bday').textContent = `in ${daysToNext} day${daysToNext === 1 ? '' : 's'}`;
+      }
+
+      resEl.style.display = 'block';
+    }
+
+    document.getElementById('dob').addEventListener('keydown', e => {
+      if (e.key === 'Enter') calculate();
+    });
+  </script>
+</body>
+</html>
